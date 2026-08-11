@@ -1,0 +1,25 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+import backend.db.models
+
+# from core.config import description, title
+from backend.users.routers import router as users_router
+from backend.shipments.routers import router as shipments_router
+
+app = FastAPI(title="FastAPI JWT Auth", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(users_router)
+app.include_router(shipments_router)
+
+@app.get("/")
+def root():
+    return {"message": "Welcome to FastAPI JWT Auth API"}
