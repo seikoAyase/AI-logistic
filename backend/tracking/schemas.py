@@ -3,9 +3,10 @@ from datetime import datetime
 from pydantic import ConfigDict, BaseModel, Field
 
 from backend.shipments.enums import ShipmentStatus
+from backend.tracking.enums import TrackingEventType
 
 class TrackingEventCreate(BaseModel):
-
+    event_type: TrackingEventType
     status: ShipmentStatus
 
     warehouse_id: int | None=None
