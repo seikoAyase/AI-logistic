@@ -18,7 +18,7 @@ class TrackingEventResponse(BaseModel):
     id: int
     shipment_id: int
 
-    status: ShipmentStatus
+    event_type: TrackingEventType
 
     warehouse_id: int | None
     location: str | None

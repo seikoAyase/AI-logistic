@@ -3,6 +3,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.shipments.models import Shipment
+from backend.warehouses.models import Warehouse
 from backend.shipments.repository import ShipmentRepository
 from backend.tracking.models import TrackingEvent
 from backend.tracking.repository import TrackingRepository
@@ -12,12 +13,12 @@ class TrackingService:
 
     def __init__(self, db: Session):
         self.db = db
-        self.tracking_repository = TrackingRepository
-        self.shipment_repository = ShipmentRepository
+        self.tracking_repository = TrackingRepository(db)
+        self.shipment_repository = ShipmentRepository(db)
 
     def create_event(self, shipment_id: int, customer_id: int, data: TrackingEventCreate) -> TrackingEvent:
 
-        shipment = self.shipment_repository.get_by_id(shipment_id=shipment_id)
+        shipment = self.shipment_repository.get_by_id(shipment_id)
 
         if shipment is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
@@ -25,11 +26,21 @@ class TrackingService:
 
         event = TrackingEvent(
             shipment_id = shipment.id,
-            wareshouse_id = data.warehouse_id,
+            warehouse_id = data.warehouse_id,
             created_by = customer_id,
+            event_type = data.event_type,
             location = data.location,
-            descriptipn = data.description,
+            description = data.description,
         )
+
+        warehouse = (self.db.query(Warehouse)
+                     .filter(Warehouse.id == data.warehouse_id)
+                     .first())
+
+        if warehouse is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                                detail="Warehouse not found")
+
 
         self.tracking_repository.add(event)
 
@@ -66,7 +77,7 @@ class TrackingService:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                                 detail="Shipment not found")
 
-        if shipment.custmer_id != customer_id:
+        if shipment.customer_id != customer_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                                 detail="YOu don't have access to this shipment")
 

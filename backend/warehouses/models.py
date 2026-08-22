@@ -1,19 +1,15 @@
 from datetime import datetime
-from enum import Enum as PyEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Boolean,  func, ForeignKey, UniqueConstraint, Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.db.base import Base
+from backend.warehouses.enums import WarehousePosition
 
 if TYPE_CHECKING: 
     from backend.users.models import User
     from backend.tracking.models import TrackingEvent
-
-class WarehousePosition(str, PyEnum):
-    MANAGER = "manager"
-    OPERATOR = "operator"
 
 
 class Warehouse(Base):
