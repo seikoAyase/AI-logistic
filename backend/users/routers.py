@@ -12,13 +12,25 @@ from backend.core.security import (
 )
 from backend.db.base import get_db
 from backend.users.models import User
-from backend.users.schemas import TokenResponse, UserRegister, UserLogin, UserResponse
-from backend.users.schemas import ResetPasswordRequest, ForgotPasswordRequest, MessageResponse
+from backend.users.schemas import (
+    ForgotPasswordRequest,
+    MessageResponse,
+    PasswordChange,
+    ResetPasswordRequest,
+    TokenResponse,
+    UserAdminUpdate,
+    UserRegister,
+    UserResponse,
+    UserUpdate,
+)
+from backend.core.dependencies import get_current_user
+from backend.users.services import UserService
 
 
 router = APIRouter(prefix="/api/auth", tags=["authentification"])
 db_dependency = Depends(get_db)
 form_dependency = Depends()
+user_dependency = Depends(get_current_user)
 
 
 @router.post("/register", response_model=UserResponse)
@@ -46,7 +58,7 @@ def login(form_data:OAuth2PasswordRequestForm = form_dependency, db: Session = d
         returns access token
     """
     user = db.query(User).filter(User.email == form_data.username).first()
-    if not user or not verify_password(form_data.password, user.hashed_password):
+    if not user or not user.is_active or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
                             detail="Incorrect email or password", 
                             headers={"WWW-Authenticate": "Bearer"})
@@ -96,3 +108,38 @@ def reset_password(request: ResetPasswordRequest, db: Session = db_dependency):
     db.commit()
 
     return {"message": "Password changed successfully"}
+
+
+@router.get("/me", response_model=UserResponse)
+def get_me(current_user: User = user_dependency):
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_me(data: UserUpdate, db: Session = db_dependency, current_user: User = user_dependency):
+    return UserService(db).update_current(current_user, data)
+
+
+@router.post("/me/password", response_model=MessageResponse)
+def change_password(data: PasswordChange, db: Session = db_dependency, current_user: User = user_dependency):
+    UserService(db).change_password(current_user, data)
+    return {"message": "Password changed successfully"}
+
+
+@router.get("", response_model=list[UserResponse])
+def list_users(
+    active_only: bool = True,
+    db: Session = db_dependency,
+    current_user: User = user_dependency,
+):
+    return UserService(db).list_users(current_user, active_only)
+
+
+@router.patch("/{user_id}", response_model=UserResponse)
+def update_user(
+    user_id: int,
+    data: UserAdminUpdate,
+    db: Session = db_dependency,
+    current_user: User = user_dependency,
+):
+    return UserService(db).update_user(current_user, user_id, data)

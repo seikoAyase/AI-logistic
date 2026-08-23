@@ -32,7 +32,7 @@ async def get_current_user(token: str = oauth2_scheme_dependency, db: Session = 
     token_data = TokenData(id=int(user_id))
 
     user = db.query(User).filter(User.id == token_data.id).first()
-    if user is None:
+    if user is None or not user.is_active:
         raise credentials_exception
 
     return user

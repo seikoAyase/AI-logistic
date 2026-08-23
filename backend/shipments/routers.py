@@ -29,6 +29,18 @@ def get_my_shipments(db: Session = db_dependency, current_user: User = current_u
 
     return service.get_customer_shipments(customer_id=current_user.id)
 
+
+@router.get("/tracking/{tracking_number}", response_model=ShipmentResponse)
+def get_by_tracking_number(
+    tracking_number: str,
+    db: Session = db_dependency,
+    current_user: User = current_user_dependency,
+):
+    return ShipmentService(db).get_shipment_by_tracking_number(
+        tracking_number=tracking_number,
+        customer_id=current_user.id,
+    )
+
 @router.get("/{shipment_id}", response_model=ShipmentResponse)
 def get_by_id(shipment_id: int, db: Session = db_dependency, current_user: User = current_user_dependency):
 

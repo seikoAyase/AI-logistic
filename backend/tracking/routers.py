@@ -20,7 +20,7 @@ def create_tracking_event(shipment_id: int, data: TrackingEventCreate, db: Sessi
 
     return service.create_event(
         shipment_id=shipment_id,
-        customer_id=current_user.id,
+        current_user=current_user,
         data=data,
     )
 
@@ -31,7 +31,7 @@ def get_tracking_history(shipment_id: int, db: Session = db_dependency, current_
 
     return service.get_history(
         shipment_id=shipment_id,
-        customer_id=current_user.id,
+        current_user=current_user,
         )
 
 @router.get("/{shipment_id}/tracking/latest", response_model=TrackingEventResponse | None)
@@ -41,5 +41,5 @@ def get_latest_tracking_event(shipment_id: int, db: Session = db_dependency, cur
 
     return service.get_latest(
         shipment_id=shipment_id,
-        customer_id=current_user.id
+        current_user=current_user
     )

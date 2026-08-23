@@ -4,11 +4,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend.warehouses.enums import WarehousePosition
 
 class WarehouseCreate(BaseModel):
-    name: str = Field(default=None, min_length=2, max_length=150)
-    code: str = Field(default=None, min_length=2, max_length=50)
-    country: str= Field(default=None, min_length=2, max_length=50)
-    city: str = Field(default=None, min_length=2, max_length=100)
-    address: str = Field(default=None, min_length=2, max_length=150)
+    name: str = Field(min_length=2, max_length=150)
+    code: str = Field(min_length=2, max_length=50)
+    country: str = Field(min_length=2, max_length=50)
+    city: str = Field(min_length=2, max_length=100)
+    address: str = Field(min_length=2, max_length=150)
 
     is_active: bool = True
 

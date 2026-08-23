@@ -7,6 +7,8 @@ import backend.db.models
 from backend.users.routers import router as users_router
 from backend.shipments.routers import router as shipments_router
 from backend.tracking.routers import router as tracking_router
+from backend.warehouses.routers import router as warehouses_router
+from backend.issues.routers import router as issues_router
 
 app = FastAPI(title="FastAPI JWT Auth", version="1.0.0")
 
@@ -21,6 +23,8 @@ app.add_middleware(
 app.include_router(users_router)
 app.include_router(shipments_router)
 app.include_router(tracking_router)
+app.include_router(warehouses_router)
+app.include_router(issues_router)
 
 @app.get("/")
 def root():

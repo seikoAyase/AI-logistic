@@ -9,7 +9,7 @@ class TrackingEventCreate(BaseModel):
     event_type: TrackingEventType
     status: ShipmentStatus
 
-    warehouse_id: int | None=None
+    warehouse_id: int
 
     location: str | None = Field(default=None, max_length=255)
     description: str | None = Field(default=None, max_length=255)
