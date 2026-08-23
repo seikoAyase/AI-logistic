@@ -98,7 +98,7 @@ class ShipmentService:
                                 detail="Shipment not found")
 
         if shipment.customer_id != customer_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                                 detail="You don't have access to this shipment")
 
         return shipment

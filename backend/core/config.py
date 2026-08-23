@@ -13,7 +13,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int
     password_reset_token_expire_minutes: int
 
-    # gemini_api_key: str
+    gemini_api_key: str
+    gemini_model: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
