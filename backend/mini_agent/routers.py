@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from backend.mini_agent.schemas import AIChatRequest, AIChatResponse
 from backend.users.models import User
 from backend.db.base import get_db
-from backend.mini_agent.service import AIService
+from backend.mini_agent.services import AIService
 from backend.core.dependencies import get_current_user
 
 router = APIRouter(prefix="/ai", tags=["AI"])
