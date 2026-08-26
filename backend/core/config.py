@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     database_username: str
     database_password: str
 
+    redis_host: str
+    redis_port: int
+
     secret_key: str
     algorithm: str
     access_token_expire_minutes: int

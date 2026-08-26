@@ -47,7 +47,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 PASSWORD_RESET_TOKEN_EXPIRE_MINUTES=30
 
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.6-flash
 ```
 
 Variable names must match the fields in `backend/core/config.py`. Never publish the API key, `SECRET_KEY`, or real passwords.
@@ -182,7 +182,7 @@ Example request body:
 }
 ```
 
-The AI assistant sends requests to Gemini. A `429 RESOURCE_EXHAUSTED` response means that the Google API quota has been exhausted; it does not mean that the frontend or FastAPI route is broken. Check the project quota and the `GEMINI_MODEL` value.
+The AI assistant sends requests to Gemini. A `429 RESOURCE_EXHAUSTED` response means that the Google API quota has been exhausted; it does not mean that the frontend or FastAPI route is broken. A `404 NOT_FOUND` response usually means the configured `GEMINI_MODEL` is unavailable for the current API key. Check the project quota and the `GEMINI_MODEL` value.
 
 ## Validation
 
