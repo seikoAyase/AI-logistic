@@ -23,14 +23,12 @@ from backend.users.schemas import (
     UserResponse,
     UserUpdate,
 )
-from backend.core.dependencies import get_current_user
+from backend.core.dependencies import user_dependency, db_dependency
 from backend.users.services import UserService
 
 
 router = APIRouter(prefix="/api/auth", tags=["authentification"])
-db_dependency = Depends(get_db)
 form_dependency = Depends()
-user_dependency = Depends(get_current_user)
 
 
 @router.post("/register", response_model=UserResponse)

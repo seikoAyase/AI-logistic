@@ -1,9 +1,12 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.postgres import PostgresSaver
 
 import backend.db.models
+from backend.core.config import settings
 
 # from core.config import description, title
 from backend.users.routers import router as users_router
@@ -12,9 +15,25 @@ from backend.tracking.routers import router as tracking_router
 from backend.warehouses.routers import router as warehouses_router
 from backend.issues.routers import router as issues_router
 from backend.mini_agent.routers import router as ai_router
+from backend.conversations.routers import router as conversation_router
 
-app = FastAPI(title="FastAPI JWT Auth", version="1.0.0")
 logging.basicConfig(level=logging.INFO)
+
+DB_URL = f"postgresql://{settings.database_username}:{settings.database_password}@{settings.database_hostname}:{settings.database_port}/{settings.database_name}"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    with PostgresSaver.from_conn_string(DB_URL) as checkpointer:
+
+        checkpointer.setup()
+
+        app.state.checkpointer = checkpointer
+
+        yield
+
+app = FastAPI(title="FastAPI JWT Auth", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,6 +54,7 @@ app.include_router(tracking_router)
 app.include_router(warehouses_router)
 app.include_router(issues_router)
 app.include_router(ai_router)
+app.include_router(conversation_router)
 
 @app.get("/")
 def root():

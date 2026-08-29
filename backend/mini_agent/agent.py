@@ -1,9 +1,6 @@
 from langchain.agents import create_agent
 
-from backend.core.config import settings
-
-
-def create_shipment_agent(model, tools):
+def create_shipment_agent(model, tools, checkpointer):
 
     return create_agent(
         model=model,
@@ -13,5 +10,6 @@ def create_shipment_agent(model, tools):
 
         You can help users with their shipments.
         Use tools when you need shipment information.
-        """
+        """,
+        checkpointer=checkpointer
     )

@@ -9,9 +9,9 @@ from backend.users.schemas import TokenData
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login")
 oauth2_scheme_dependency = Depends(oauth2_scheme)
-get_db_dependency = Depends(get_db)
+db_dependency = Depends(get_db)
 
-async def get_current_user(token: str = oauth2_scheme_dependency, db: Session = get_db_dependency) -> User:
+async def get_current_user(token: str = oauth2_scheme_dependency, db: Session = db_dependency) -> User:
     """dependencies to get current user from token
         used to secure endpoints
     """
@@ -36,3 +36,5 @@ async def get_current_user(token: str = oauth2_scheme_dependency, db: Session = 
         raise credentials_exception
 
     return user
+
+user_dependency = Depends(get_current_user)
