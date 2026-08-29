@@ -1,6 +1,6 @@
 # AI Logistic
 
-Web application for managing shipments, warehouses, and delivery tracking. The project consists of a FastAPI backend, PostgreSQL, and a Vue frontend with a Google Gemini-powered AI assistant.
+Web application for managing shipments, warehouses, and delivery tracking. The project consists of a FastAPI backend, PostgreSQL, and a Google Gemini-powered AI assistant.
 
 ## Features
 
@@ -17,7 +17,6 @@ Web application for managing shipments, warehouses, and delivery tracking. The p
 ```text
 backend/       FastAPI API, business logic, and SQLAlchemy models
 alembic/       database migrations
-frontend/      Vue 3 + Vite interface
 Dockerfile     backend image
 docker-compose.yaml  backend and PostgreSQL
 ```
@@ -25,8 +24,6 @@ docker-compose.yaml  backend and PostgreSQL
 ## Requirements
 
 - Python 3.12+
-- Node.js 20+
-- npm
 - Docker Desktop (to run PostgreSQL and the backend in containers)
 - Google Gemini API key for the AI assistant
 
@@ -102,30 +99,6 @@ Start the API:
 uvicorn backend.main:app --reload --port 8000
 ```
 
-## Running the Frontend
-
-In a new terminal:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open the address printed by Vite, usually `http://localhost:5173/`. If the port is busy, Vite automatically selects another one, such as `http://localhost:5174/`.
-
-The frontend connects to the backend at `http://localhost:8000`. To use another address, set it in `frontend/.env`:
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
-Check the production build:
-
-```powershell
-npm run build
-```
-
 ## Test Accounts
 
 After running `python backend/seed.py`, the following development accounts are available:
@@ -190,13 +163,6 @@ Backend:
 
 ```powershell
 python -m compileall -q backend
-```
-
-Frontend:
-
-```powershell
-cd frontend
-npm run build
 ```
 
 ## Known Limitations

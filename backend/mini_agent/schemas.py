@@ -1,11 +1,11 @@
 from pydantic import BaseModel
+from typing import Any
 
 
-class AIChatRequest(BaseModel):
+class ChatRequest(BaseModel):
     message: str
-    conversation_id: str | None = None
 
 
-class AIChatResponse(BaseModel):
-    answer: str
-    conversation_id: str
+class ChatResponse(BaseModel):
+    answer: Any
+
