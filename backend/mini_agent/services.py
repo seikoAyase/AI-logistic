@@ -33,9 +33,9 @@ class AIService:
             checkpointer=checkpointer,
         )
 
-    def chat(self, message: str, conversation_id: int):
+    async def chat(self, message: str, conversation_id: int):
 
-        result = self.agent.invoke({
+        result = self.agent.ainvoke({
             "messages": [
                 {
                     "role": "user",

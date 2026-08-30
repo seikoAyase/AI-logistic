@@ -4,3 +4,4 @@ from backend.shipments.models import Shipment, ShipmentItem
 from backend.tracking.models import TrackingEvent
 from backend.issues.models import ShipmentIssue
 from backend.conversations.models import Conversation
+from backend.rag.models import KnowledgeChunk

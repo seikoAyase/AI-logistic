@@ -85,6 +85,8 @@ class TrackingService:
 
     def get_latest(self, shipment_id: int, current_user: User) -> TrackingEvent | None:
 
+        shipment = self.shipment_repository.get_by_id(shipment_id=shipment_id)
+
         if shipment is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                                 detail="Shipment not found")

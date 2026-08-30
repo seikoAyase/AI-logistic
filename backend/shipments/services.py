@@ -15,7 +15,7 @@ class ShipmentService:
         self.db = db
         self.repository = ShipmentRepository(db)
 
-    def create_shipment(self, customer_id: int, data: ShipmentCreate) -> Shipment:
+    async def create_shipment(self, customer_id: int, data: ShipmentCreate) -> Shipment:
         """service to create shipment"""
 
         total_weight = 0
@@ -61,23 +61,20 @@ class ShipmentService:
         self.repository.add(shipment)
 
         try:
-            self.db.commit()
-            self.db.refresh(shipment)
+            await self.db.commit()
+            await self.db.refresh(shipment)
 
         except Exception:
-            self.db.rollback()
+            await self.db.rollback()
             raise
 
         return shipment
 
-    def _generate_tracking_number(self) -> str:
-        return f"LOGI-{uuid4().hex[:12].upper()}"
+    async def get_customer_shipments(self, customer_id: int) -> list[Shipment]:
+        return await self.repository.get_customer_shipments(customer_id=customer_id)
 
-    def get_customer_shipments(self, customer_id: int) -> list[Shipment]:
-        return self.repository.get_customer_shipments(customer_id=customer_id)
-
-    def get_shipment_by_id(self, shipment_id:  int, customer_id: int) -> Shipment:
-        shipment = self.repository.get_by_id(shipment_id=shipment_id)
+    async def get_shipment_by_id(self, shipment_id:  int, customer_id: int) -> Shipment:
+        shipment = await self.repository.get_by_id(shipment_id=shipment_id)
 
         if shipment is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
@@ -89,9 +86,9 @@ class ShipmentService:
 
         return shipment
 
-    def get_shipment_by_tracking_number(self, tracking_number: str, customer_id: int) -> Shipment:
+    async def get_shipment_by_tracking_number(self, tracking_number: str, customer_id: int) -> Shipment:
 
-        shipment = self.repository.get_by_tracking_number(tracking_number=tracking_number)
+        shipment = await self.repository.get_by_tracking_number(tracking_number=tracking_number)
 
         if shipment is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
@@ -102,3 +99,7 @@ class ShipmentService:
                                 detail="You don't have access to this shipment")
 
         return shipment
+
+    @staticmethod
+    def _generate_tracking_number() -> str:
+        return f"LOGI-{uuid4().hex[:12].upper()}"
