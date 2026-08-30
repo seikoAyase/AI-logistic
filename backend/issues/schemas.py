@@ -6,6 +6,7 @@ from backend.issues.enums import ShipmentIssueSeverity, ShipmentIssueStatus, Shi
 
 
 class ShipmentIssueCreate(BaseModel):
+    shipment_id: int
     issue_type: ShipmentIssueType
     severity: ShipmentIssueSeverity = ShipmentIssueSeverity.MEDIUM
     description: str = Field(min_length=1, max_length=1000)
