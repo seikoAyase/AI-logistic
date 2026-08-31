@@ -1,41 +1,44 @@
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.conversations.models import Conversation
 
+
 class ConversationService:
-    def __init__(self, db: Session):
-        self.db=db
+    def __init__(self, db: AsyncSession):
+        self.db = db
 
-    def create(self, user_id: int) -> Conversation:
-
+    async def create(self, user_id: int) -> Conversation:
         conversation = Conversation(
             user_id=user_id,
         )
-
         self.db.add(conversation)
-        self.db.commit()
-        self.db.refresh(conversation)
-
+        await self.db.commit()
+        await self.db.refresh(conversation)
         return conversation
 
-    def get_all(self, user_id: int) -> list[Conversation]:
-        return (
-            self.db.query(Conversation)
-            .filter(Conversation.user_id == user_id)
+    async def get_all(self, user_id: int) -> list[Conversation]:
+        stmt = (
+            select(Conversation)
+            .where(Conversation.user_id == user_id)
             .order_by(Conversation.created_at.desc())
-            .all()
-            )
+        )
+        result = await self.db.execute(stmt)
+        return list(result.scalars().all())
 
-    def get_by_id(self, conversation_id: int, user_id: int) -> Conversation:
-        conversation = (
-            self.db.query(Conversation)
-            .filter(Conversation.id == conversation_id, Conversation.user_id == user_id)
-            .first()
-            )
+    async def get_by_id(self, conversation_id: int, user_id: int) -> Conversation:
+        stmt = select(Conversation).where(
+            Conversation.id == conversation_id,
+            Conversation.user_id == user_id,
+        )
+        result = await self.db.execute(stmt)
+        conversation = result.scalar_one_or_none()
 
         if conversation is None:
-            HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                          detail="conversation not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Conversation not found",
+            )
 
         return conversation

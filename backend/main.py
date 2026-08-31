@@ -3,12 +3,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 import backend.db.models
 from backend.core.config import settings
-
-# from core.config import description, title
 from backend.users.routers import router as users_router
 from backend.shipments.routers import router as shipments_router
 from backend.tracking.routers import router as tracking_router
@@ -24,14 +22,11 @@ DB_URL = f"postgresql://{settings.database_username}:{settings.database_password
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-
-    with PostgresSaver.from_conn_string(DB_URL) as checkpointer:
-
-        checkpointer.setup()
-
+    async with AsyncPostgresSaver.from_conn_string(DB_URL) as checkpointer:
+        await checkpointer.setup()
         app.state.checkpointer = checkpointer
-
         yield
+
 
 app = FastAPI(title="FastAPI JWT Auth", version="1.0.0", lifespan=lifespan)
 
@@ -55,6 +50,7 @@ app.include_router(warehouses_router)
 app.include_router(issues_router)
 app.include_router(ai_router)
 app.include_router(conversation_router)
+
 
 @app.get("/")
 def root():

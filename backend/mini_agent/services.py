@@ -8,11 +8,8 @@ from backend.mini_agent.agent import create_shipment_agent
 
 
 class AIService:
-
     def __init__(self, db, current_user, checkpointer):
-
         self.current_user = current_user
-
         self.shipment_service = ShipmentService(db)
         self.issue_service = ShipmentIssueService(db)
 
@@ -34,20 +31,20 @@ class AIService:
         )
 
     async def chat(self, message: str, conversation_id: int):
-
-        result = self.agent.ainvoke({
-            "messages": [
-                {
-                    "role": "user",
-                    "content": message,
+        result = await self.agent.ainvoke(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": message,
+                    }
+                ]
+            },
+            {
+                "configurable": {
+                    "thread_id": str(conversation_id)
                 }
-            ]
-        },
-        {
-            "configurable": {
-                "thread_id": str(conversation_id)
-            }
-        }
+            },
         )
         
         return result["messages"][-1].content

@@ -1,4 +1,4 @@
-from decimal import Decimal 
+from decimal import Decimal
 from typing import Any
 from langchain_core.tools import tool
 
@@ -8,18 +8,24 @@ from backend.issues.services import ShipmentIssueService
 from backend.issues.schemas import ShipmentIssueCreate
 from backend.users.models import User
 
-def create_shipment_tools(shipment_service: ShipmentService, issue_service: ShipmentIssueService, current_user: User) -> list[Any]:
+
+def create_shipment_tools(
+    shipment_service: ShipmentService,
+    issue_service: ShipmentIssueService,
+    current_user: User,
+) -> list[Any]:
     """
-    Tool Factory
-    Isolates auth user context (current_user)
+    Tool Factory.
+    Isolates auth user context (current_user).
     """
+
     @tool
-    def get_my_shipments() -> list[dict]:
+    async def get_my_shipments() -> list[dict]:
         """
         Get all shipments of current auth user.
-        Return
+        Returns tracking numbers, statuses, routes, and total weights.
         """
-        shipments = shipment_service.get_customer_shipments(customer_id=current_user.id)
+        shipments = await shipment_service.get_customer_shipments(customer_id=current_user.id)
         return [
             {
                 "tracking_number": shipment.tracking_number,
@@ -32,7 +38,7 @@ def create_shipment_tools(shipment_service: ShipmentService, issue_service: Ship
         ]
 
     @tool
-    def get_shipment_tracking_history(tracking_number: str) -> dict:
+    async def get_shipment_tracking_history(tracking_number: str) -> dict:
         """
         Get the detailed movement history and current status of a specific shipment by its tracking number.
         Use this tool when the user asks where the shipment is currently located or where it has been previously.
@@ -40,7 +46,7 @@ def create_shipment_tools(shipment_service: ShipmentService, issue_service: Ship
             tracking_number: The unique tracking number of the shipment (e.g., 'LOGI-123456').
         """
         try:
-            shipment = shipment_service.get_shipment_by_tracking_number(
+            shipment = await shipment_service.get_shipment_by_tracking_number(
                 tracking_number=tracking_number,
                 customer_id=current_user.id,
             )
@@ -48,23 +54,28 @@ def create_shipment_tools(shipment_service: ShipmentService, issue_service: Ship
             return {"error": f"Shipment with tracking number {tracking_number} not found or belongs to another user."}
 
         history = []
-        for event in shipment.tracking_events:
+        for event in getattr(shipment, "tracking_events", []):
             history.append({
                 "timestamp": event.created_at.strftime("%Y-%m-%d %H:%M"),
-                "event_type": event.event_type.value,
+                "event_type": event.event_type.value if hasattr(event.event_type, "value") else str(event.event_type),
                 "location": event.location or "not defined",
                 "description": event.description or "",
             })
 
         return {
             "tracking_number": shipment.tracking_number,
-            "current_status": shipment.status.value,
+            "current_status": shipment.status.value if hasattr(shipment.status, "value") else str(shipment.status),
             "estimated_delivery": shipment.estimated_delivery_at.isoformat() if shipment.estimated_delivery_at else "not defined",
-            "history": history
+            "history": history,
         }
 
     @tool
-    def report_issue(tracking_number: str, issue_type: str, description: str, severity: str = "medium") -> dict:
+    async def report_issue(
+        tracking_number: str,
+        issue_type: str,
+        description: str,
+        severity: str = "medium",
+    ) -> dict:
         """
         Register a complaint or incident for a shipment (delay, damage, loss, etc.).
         Use this tool when the user reports a problem with their shipment.
@@ -74,27 +85,24 @@ def create_shipment_tools(shipment_service: ShipmentService, issue_service: Ship
             issue_type: The type of issue. Allowed values: 'damaged', 'customs_delay', 'address_problem', 'lost', 'delivery_delay', 'other'.
             description: A detailed description of the issue provided by the user.
             severity: The severity level: 'low', 'medium', 'high', 'critical'. Defaults to 'medium'.
-
         """
         try:
-            shipment = shipment_service.get_shipment_by_tracking_number(
+            shipment = await shipment_service.get_shipment_by_tracking_number(
                 tracking_number=tracking_number,
                 customer_id=current_user.id,
             )
         except Exception:
             return {"error": f"Shipment with tracking number {tracking_number} not found or belongs to another user."}
 
-        # validation input coming to this tool
-        try: 
+        try:
             validated_issue_type = ShipmentIssueType(issue_type.lower())
         except ValueError:
             validated_issue_type = ShipmentIssueType.OTHER
 
-        try: 
+        try:
             validated_issue_severity = ShipmentIssueSeverity(severity.lower())
         except ValueError:
             validated_issue_severity = ShipmentIssueSeverity.MEDIUM
-
 
         issue_data = ShipmentIssueCreate(
             shipment_id=shipment.id,
@@ -103,16 +111,16 @@ def create_shipment_tools(shipment_service: ShipmentService, issue_service: Ship
             description=description,
         )
 
-        created_issue = issue_service.create(
+        created_issue = await issue_service.create(
             shipment_id=shipment.id,
-            current_user=current_user.id,
+            current_user=current_user,
             data=issue_data,
         )
 
         return {
             "status": "success",
             "issue_id": created_issue.id,
-            "message": f"Issue #{created_issue.id} registered successfully. Support has already been notified."
+            "message": f"Issue #{created_issue.id} registered successfully. Support has already been notified.",
         }
 
     return [
